@@ -17,7 +17,7 @@
       <h1>帮住在树莓派里的小模型，<br>挑出你最喜欢的说话方式</h1>
       <p class="hero-lead">
         跑在 <strong>Raspberry Pi 4B（4GB）</strong> 上的本地小模型（<code>Qwen3-0.6B</code>）真机匿名盲评。
-        每题随机展示 <strong>回答 A</strong> 与 <strong>回答 B</strong>，<strong>选完自动保存并云端同步</strong>，评 3 题或 80 题都能直接离开不丢票。
+        每题随机展示 <strong>回答 A</strong> 与 <strong>回答 B</strong>，<strong>选完自动保存并云端同步</strong>，评 1 题或 80 题都能直接离开不丢票。
       </p>
 
       <div class="value-grid" aria-label="项目三大亮点">
@@ -39,8 +39,9 @@
       </div>
 
       <div class="notice-strip" role="note" aria-label="调研性质与隐私承诺">
-        <p><strong>先说清楚，不是免费打工标训练数据：</strong>本页是个人嵌入式课程与开源项目的<strong>树莓派真机实跑偏好调研</strong>，用于对比不同说话方式，非商业众包、不用于训练大模型，结果仅用于课程报告、开源调优与 B 站实验展示。</p>
+        <p><strong>不是免费打工标训练数据：</strong>本页展示个人嵌入式系统课程开源项目的<strong>树莓派真机实跑记录</strong>，页面收集大家的评价，用于对比不同说话方式的受欢迎程度。非商业众包、不用于训练大模型，结果仅用于课程报告、开源调优与实验展示。</p>
         <p><strong>隐私承诺：</strong>免登录注册，不收集手机号、邮箱或任何真实身份信息；仅记录本机随机生成的匿名 ID、你的选择及选填昵称/简评，评几题都能直接离开。</p>
+        <p><strong>欢迎大家来项目仓库捧场：</strong><a href="https://github.com/phsw256/myMissRaspbi-public" target="_blank" rel="noopener noreferrer">https://github.com/phsw256/myMissRaspbi-public</a></p>
       </div>
 
       <details class="tech-details">
@@ -51,15 +52,15 @@
               <h3>硬件与模型基线</h3>
               <ul>
                 <li><strong>运行设备</strong>：Raspberry Pi 4B（<code>aarch64</code>，3.7 GiB 可用 RAM，非商用课程与开源学习项目）</li>
-                <li><strong>本地模型</strong>：<code>Qwen3-0.6B-Q4_K_M.gguf</code>（396.7 MB），推理后端 <code>llama.cpp</code>（commit <code>7778397</code>）</li>
-                <li><strong>已完成验证</strong>：端云路由 15/15 命中与断网/超时回退；单槽 <code>f16</code> KV Cache 复用 40/40 零损失且长前缀提速 15×</li>
+                <li><strong>本地模型</strong>：<code>Qwen3-0.6B-Q4_K_M.gguf</code>（396.7 MB），推理后端 <code>llama.cpp</code></li>
+                <li><strong>已完成验证</strong>：端云路由全部命中与断网/超时回退；单槽 <code>f16</code> KV Cache 复用零损失且长前缀提速 15×</li>
               </ul>
             </div>
             <div>
-              <h3>公开题池与消偏机制（v2 双对决混池）</h3>
+              <h3>公开题池与消偏机制</h3>
               <ul>
-                <li><strong>数据来源</strong>：取自淘汰旧设定后重跑的树莓派 4B 真机实测归档，由两组独立系统配置对决（各 40 题、题面互不重复）混合组成 <strong>80 道真机差异题</strong>，均衡覆盖 10 类日常与边界场景</li>
-                <li><strong>防偏设计</strong>：公开静态页不携带任何系统提示词或真实配置标签；页面上的「回答 A / 回答 B」仅代表当前随机排布槽位，作者在 PC 拉回后才用私有密钥按批次揭晓统计</li>
+                <li><strong>数据来源</strong>：先进大语言模型（GPT 6.2 Sol、Gemini 4 Neon）设计的系统和用户提示词，树莓派 4B 真机实测归档，本次展示 <strong>80 道真机差异题</strong>，均衡覆盖 10 类日常与边界场景</li>
+                <li><strong>防偏设计</strong>：公开静态页不携带任何系统提示词或真实配置标签；页面上的「回答 A / 回答 B」仅代表当前随机排布槽位，作者在后端拉回后才用私有密钥按批次揭晓统计</li>
               </ul>
             </div>
           </div>
