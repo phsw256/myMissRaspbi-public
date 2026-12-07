@@ -1,0 +1,14 @@
+name = "mymissraspbi-ballot-collector"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# Create your KV namespace once with:
+#   npx wrangler kv namespace create BALLOT_KV
+# Then replace the placeholder id below.
+[[kv_namespaces]]
+binding = "BALLOT_KV"
+id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+
+[vars]
+# Restrict to your exact GitHub Pages origin after deployment, e.g. "https://<username>.github.io"
+ALLOWED_ORIGIN = "*"

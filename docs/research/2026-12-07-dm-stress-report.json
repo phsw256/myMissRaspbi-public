@@ -1,0 +1,106 @@
+{
+  "config": {
+    "num_concurrent_sources": 32,
+    "total_concurrent_requests": 44,
+    "debounce_s": 0.8,
+    "min_latency_s": 3.0,
+    "max_latency_s": 25.0,
+    "time_scale": 1.0,
+    "timeout_rate": 0.1,
+    "http500_rate": 0.08
+  },
+  "timings": {
+    "total_wall_seconds": 273.86,
+    "http_ingest_wall_seconds": 4.156,
+    "http_ingest_p50_ms": 2063.0,
+    "http_ingest_p95_ms": 3031.0,
+    "http_ingest_max_ms": 3500.0,
+    "infer_p50_ms": 7469.0,
+    "infer_p95_ms": 24516.0,
+    "infer_max_ms": 24703.0,
+    "queue_wait_p50_ms": 132580.23,
+    "queue_wait_p95_ms": 255943.57,
+    "queue_wait_max_ms": 264535.49
+  },
+  "counts": {
+    "http_statuses": {
+      "202:ACCEPTED": 36,
+      "202:DUPLICATE": 4,
+      "202:SKIPPED_NON_TEXT": 3,
+      "202:SKIPPED_SELF": 1
+    },
+    "worker_total_attempts": 30,
+    "real_jobs_total": 24,
+    "real_jobs_draft_ready": 24,
+    "real_jobs_dead_letter": 0,
+    "debounce_merged_jobs": 6,
+    "debounce_merged_total_msgs": 18,
+    "retried_and_recovered_jobs": 5,
+    "spam_quota_results": [
+      [
+        202,
+        "ACCEPTED"
+      ],
+      [
+        202,
+        "ACCEPTED"
+      ],
+      [
+        202,
+        "ACCEPTED"
+      ],
+      [
+        429,
+        "RATE_LIMITED"
+      ],
+      [
+        429,
+        "RATE_LIMITED"
+      ]
+    ],
+    "sent_before_human_review": 0
+  },
+  "outbox_verification": {
+    "dry_run_dispatch": {
+      "sent": 1,
+      "blocked_safety": 0,
+      "blocked_circuit": 0,
+      "errors": 0,
+      "dry_run": true
+    },
+    "http412_dispatch": {
+      "sent": 0,
+      "blocked_safety": 0,
+      "blocked_circuit": 1,
+      "errors": 0,
+      "dry_run": false
+    },
+    "circuit_open_after_412": true,
+    "circuit_reason": "Platform risk code 412: Bilibili risk control HTTP 412"
+  },
+  "final_store_stats": {
+    "total_inbound": 45,
+    "inbound_by_status": {
+      "MERGED_INTO_JOB": 12,
+      "QUEUED": 27,
+      "RATE_LIMITED": 2,
+      "SKIPPED_NON_TEXT": 3,
+      "SKIPPED_SELF": 1
+    },
+    "total_jobs": 27,
+    "jobs_by_status": {
+      "APPROVED": 2,
+      "DRAFT_READY": 24,
+      "SENT": 1
+    },
+    "circuit_breakers": [
+      {
+        "platform": "bilibili",
+        "state": "OPEN",
+        "opened_at": "2026-12-07T02:34:12.321698+00:00",
+        "until_at": "2026-12-08T02:34:12.321698+00:00",
+        "reason": "Platform risk code 412: Bilibili risk control HTTP 412"
+      }
+    ]
+  }
+}

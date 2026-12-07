@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>本机推理工作台 · R2</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/reviews.js" defer></script>
+  <script src="/catalog.js" defer></script>
+  <script src="/app.js" defer></script>
+  <script src="/design.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="frame header-inner">
+      <span>本机推理工作台</span>
+      <a id="ballot" hidden target="_blank" rel="noopener noreferrer">打开匿名盲评 ↗</a>
+    </div>
+  </header>
+  <main class="frame">
+    <div class="intro">
+      <h1>提示词消融实验</h1>
+      <p class="context" id="live-pi" role="status">正在检查树莓派连接…</p>
+      <nav class="tabs" aria-label="工作台功能">
+        <button id="results-tab" type="button" aria-pressed="true">结果浏览</button>
+        <button id="design-tab" type="button" aria-pressed="false">运行推理</button>
+        <a class="review-link" href="/judge-review">管理员裁判复核</a>
+      </nav>
+    </div>
+    <div id="browser-panel">
+    <div class="run-heading">
+      <label for="run">运行记录</label>
+      <select id="run"></select>
+      <button type="button" id="refresh-catalog">刷新记录</button>
+      <p id="summary" role="status">正在读取本地归档…</p>
+      <button type="button" id="stop-run" hidden>停止本批推理</button>
+      <div class="actions" id="recovery-actions" hidden>
+        <button type="button" id="recover-run">重连并取回本批结果</button>
+        <button type="button" id="retry-missing">只补跑缺项（另存）</button>
+      </div>
+      <p class="context" id="recovery-feedback" role="status"></p>
+      <p id="group-note" class="note"></p>
+    </div>
+    <div id="workspace" class="workspace" hidden>
+      <aside class="library" aria-labelledby="library-title">
+        <h2 id="library-title">题库</h2>
+        <label for="search">搜索题号或题面</label>
+        <input id="search" type="search" placeholder="例如 R001">
+        <label for="scenario">场景</label>
+        <select id="scenario"><option value="">全部场景</option></select>
+        <label for="question">选择题目 <span id="count"></span></label>
+        <select id="question" size="9"></select>
+        <div class="pager">
+          <button id="previous" type="button">上一题</button>
+          <button id="next" type="button">下一题</button>
+        </div>
+      </aside>
+      <section aria-labelledby="question-heading">
+        <div class="input-panel">
+          <p id="question-meta" class="context"></p>
+          <h2 id="question-heading"></h2>
+          <p id="purpose"></p>
+          <p id="question-note" class="note" hidden></p>
+          <div id="question-extras"></div>
+          <details id="input-detail">
+            <summary>查看实际发送的用户消息</summary>
+            <div id="sent-input"></div>
+          </details>
+        </div>
+        <div class="result-toolbar">
+          <h2>回答对照</h2>
+          <label for="preset">系统提示预设</label>
+          <select id="preset"><option value="">All · 全部预设</option></select>
+        </div>
+        <div id="results" class="results" aria-live="polite"></div>
+      </section>
+    </div>
+    </div>
+    <section id="design-panel" hidden>
+      <div class="design-grid">
+        <section class="input-panel" aria-labelledby="system-heading">
+          <h2 id="system-heading">系统提示词</h2>
+          <label for="prompt-library">已用提示词组</label>
+          <select id="prompt-library"><option value="">新建空白组</option></select>
+          <label for="prompt-file">导入提示词 JSON</label>
+          <input id="prompt-file" type="file" accept=".json,application/json">
+          <label for="prompt-note">消融说明（选填）</label>
+          <textarea id="prompt-note" rows="2" placeholder="例如，从同学式提示中去掉「不要解释」，其余条件保持一致。"></textarea>
+          <div id="candidate-fields"></div>
+          <div class="actions">
+            <button id="add-candidate" type="button">添加系统提示</button>
+            <button id="save-prompts" type="button">另存提示词组</button>
+          </div>
+          <p class="context" id="prompt-draft-status" role="status">编辑时在此浏览器自动保存草稿；另存会创建新的 JSON 文件。</p>
+        </section>
+        <section class="input-panel" aria-labelledby="user-heading">
+          <h2 id="user-heading">用户提示词 <span id="question-total" class="context"></span></h2>
+          <label for="question-library">已有题集</label>
+          <select id="question-library"><option value="">手动输入</option></select>
+          <p id="dataset-info" class="note"></p>
+          <label for="question-file">导入题集 JSON 或 JSONL</label>
+          <input id="question-file" type="file" accept=".json,.jsonl,application/json">
+          <div id="question-fields"></div>
+          <div class="actions">
+            <button id="add-question" type="button">添加一题</button>
+            <button id="save-questions" type="button">另存题集</button>
+          </div>
+          <label for="question-scope">运行范围</label>
+          <select id="question-scope">
+            <option value="all">全部题目</option>
+            <option value="sample">随机抽题试跑</option>
+          </select>
+          <div id="sample-controls" hidden>
+            <label for="sample-size">本次抽取题数</label>
+            <input type="number" id="sample-size" min="1" step="1" value="5" required>
+            <button type="button" id="redraw-sample">重新抽题</button>
+          </div>
+          <details id="draft-preview">
+            <summary id="preview-title">预览本次题目</summary>
+            <ol id="draft-questions"></ol>
+          </details>
+        </section>
+      </div>
+      <section class="input-panel execution" aria-labelledby="execution-heading">
+        <h2 id="execution-heading">执行设置</h2>
+        <label for="inference-target">推理目标</label>
+        <select id="inference-target">
+          <option value="pi">真实树莓派</option>
+          <option value="mock">本机 mock（模拟）</option>
+        </select>
+        <button id="connect-pi" type="button">连接树莓派</button>
+        <label><input id="no-think" type="checkbox" checked> 请求末尾附加 /no_think</label>
+        <label for="max-tokens">最大输出 tokens（选填）</label>
+        <input id="max-tokens" type="number" min="1" step="1" placeholder="由模型决定">
+        <p class="context">留空由模型结束生成。填写上限时，思考和最终回答共用预算。</p>
+        <p id="call-count"></p>
+        <p id="endpoint-status" role="status"></p>
+        <p class="note">板端批次沿用采集脚本，固定附加 /no_think。</p>
+        <div class="actions">
+          <button id="start-run" class="primary" type="button" disabled>开始推理</button>
+          <button id="board-bundle" type="button">下载板端批次</button>
+        </div>
+        <p id="design-status" role="status"></p>
+      </section>
+    </section>
+  </main>
+</body>
+</html>

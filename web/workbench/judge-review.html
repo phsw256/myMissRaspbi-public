@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>管理员裁判复核 · 本机推理工作台</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/judge-review.js"></script>
+</head>
+<body>
+  <header class="masthead"><div class="frame header-inner">
+    <span>本机推理工作台</span><a href="/">返回工作台</a>
+  </div></header>
+  <main class="frame">
+    <div class="intro">
+      <h1>管理员裁判复核</h1>
+      <p id="report-title"></p>
+      <p id="report-count" class="context" role="status"></p>
+    </div>
+    <div class="workspace">
+      <aside class="library" aria-label="选择裁判记录">
+        <label for="report-file">打开其他裁判结果（JSONL）</label>
+        <input id="report-file" type="file" accept=".jsonl,application/x-ndjson">
+        <button id="calibration" type="button" hidden>返回校准报告</button>
+        <p id="report-error" role="alert"></p>
+        <label for="verdict-filter">筛选记录</label>
+        <select id="verdict-filter">
+          <option value="all">全部记录</option><option value="disagree">与校准预期不一致</option>
+          <option value="error">裁判出错</option><option value="skipped">已跳过</option>
+        </select>
+        <label for="judge-record">题号与判定</label>
+        <select id="judge-record" size="9"></select>
+      </aside>
+      <article id="judge-detail" class="input-panel judge-detail" aria-live="polite"></article>
+    </div>
+  </main>
+</body>
+</html>
