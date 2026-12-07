@@ -21,11 +21,13 @@ import pull_public_ballot as puller
 
 
 class PublicBallotPipelineTests(unittest.TestCase):
-    def test_pool_contains_68_diff_pairs_and_no_secrets(self):
+    def test_pool_contains_80_disjoint_diff_pairs_and_no_secrets(self):
         pool = builder.build_pool(REPO_ROOT, "2026-12-07T00:00:00+00:00")
-        self.assertEqual(pool["total_pairs"], 68)
-        self.assertEqual(pool["batches"]["R2-100"]["published_diff_pairs"], 59)
-        self.assertEqual(pool["batches"]["R2-ABL-10"]["published_diff_pairs"], 9)
+        self.assertEqual(pool["total_pairs"], 80)
+        self.assertEqual(pool["batches"]["V2-BLANK-WARM"]["published_diff_pairs"], 40)
+        self.assertEqual(pool["batches"]["V2-NAME-CUTE"]["published_diff_pairs"], 40)
+        qids = [item["question_id"] for item in pool["items"]]
+        self.assertEqual(len(qids), len(set(qids)))
         for item in pool["items"]:
             self.assertNotEqual(item["cand_1"], item["cand_2"])
             self.assertEqual(len(item["content_sha256"]), 64)

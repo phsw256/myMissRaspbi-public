@@ -23,6 +23,8 @@ import urllib.request
 VALID_CHOICES = {"left", "right", "both", "neither", None}
 
 PRIVATE_KEY_FILES = {
+    "V2-BLANK-WARM": "piworkspace/PUBLIC-V2-BLANK-WARM/ballot-key.json",
+    "V2-NAME-CUTE": "piworkspace/PUBLIC-V2-NAME-CUTE/ballot-key.json",
     "R2-100": "piworkspace/R2-100/ballot-key.json",
     "R2-ABL-10": "piworkspace/R2-ABL-10/ballot-key.json",
 }

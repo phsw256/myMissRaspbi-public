@@ -13,4 +13,4 @@ binding = "BALLOT_KV"
 id = "848add5bfedf4c408e61fe80932aab84"
 
 [vars]
-ALLOWED_ORIGIN = "https://phsw256.github.io"
+ALLOWED_ORIGIN = "https://mymissraspbi.dpdns.org,https://phsw256.github.io"

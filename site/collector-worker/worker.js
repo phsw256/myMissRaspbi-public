@@ -19,9 +19,20 @@ const ID_RE = /^[A-Za-z0-9_:-]{3,80}$/;
 const SHA256_RE = /^[0-9a-f]{64}$/;
 
 function corsHeaders(env, request) {
-  const allowed = (env.ALLOWED_ORIGIN || "*").trim();
-  const origin = request.headers.get("Origin") || "";
-  const acao = allowed === "*" ? "*" : origin === allowed ? origin : allowed;
+  const rawAllowed = (env.ALLOWED_ORIGIN || "*").trim();
+  const origin = (request.headers.get("Origin") || "").trim();
+  let acao = "*";
+  if (rawAllowed !== "*") {
+    const allowedList = rawAllowed
+      .split(",")
+      .map((item) => item.trim())
+      .filter(Boolean);
+    if (allowedList.includes(origin)) {
+      acao = origin;
+    } else {
+      acao = allowedList[0] || "*";
+    }
+  }
   return {
     "Access-Control-Allow-Origin": acao,
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",

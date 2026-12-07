@@ -34,7 +34,7 @@
         <div class="value-card">
           <div class="value-icon">⚡</div>
           <h2>零注册，30 秒就能帮她进化</h2>
-          <p>不用登录注册，进度自动存在本机浏览器。评 3 题、10 题或全部 68 题都可以随时一键提交，由作者定期拉回统计并指导下一轮调优。</p>
+          <p>不用登录注册，进度自动存在本机浏览器。评 3 题、10 题或全部 80 题都可以随时一键提交，由作者定期拉回统计并指导下一轮调优。</p>
         </div>
       </div>
 
@@ -51,10 +51,10 @@
               </ul>
             </div>
             <div>
-              <h3>公开题池与消偏机制</h3>
+              <h3>公开题池与消偏机制（v2 双对决混池）</h3>
               <ul>
-                <li><strong>数据来源</strong>：取自已归档的 <code>R2-100</code>（59 题）与 <code>R2-ABL-10</code>（9 题），仅保留两条回答确有文字差异的 <strong>68 道真机题</strong></li>
-                <li><strong>防偏设计</strong>：公开静态页不携带任何系统提示词或 A/B 标签；每位访客的抽题顺序与左右排布均在本机随机化，作者在 PC 拉回后才用私有密钥揭晓统计</li>
+                <li><strong>数据来源</strong>：取自淘汰旧设定后重跑的树莓派 4B 真机实测归档，由两组独立系统配置对决（各 40 题、题面互不重复）混合组成 <strong>80 道真机差异题</strong>，均衡覆盖 10 类日常与边界场景</li>
+                <li><strong>防偏设计</strong>：公开静态页不携带任何系统提示词或 A/B 标签；每位访客的抽题顺序与左右排布均在本机随机化，作者在 PC 拉回后才用私有密钥按批次分别揭晓统计</li>
               </ul>
             </div>
           </div>
@@ -69,10 +69,10 @@
       <div class="status-left">
         <div class="progress-wrap">
           <div class="progress-head">
-            <span id="progress-text">已评 0 / 68 题</span>
+            <span id="progress-text">已评 0 / 80 题</span>
             <span class="muted" id="sync-badge">尚未提交</span>
           </div>
-          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="68" aria-valuenow="0" id="progress-bar">
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="80" aria-valuenow="0" id="progress-bar">
             <div class="progress-fill" id="progress-fill"></div>
           </div>
         </div>

@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const STORAGE_KEY = "mymissraspbi_public_ballot_v1";
+  const STORAGE_KEY = "mymissraspbi_public_ballot_v2";
   const CFG = window.BALLOT_CONFIG || {};
 
   const FIT_OPTIONS = [

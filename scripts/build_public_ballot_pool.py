@@ -13,22 +13,27 @@ from pathlib import Path
 
 BATCHES = [
     {
-        "batch_id": "R2-100",
-        "ballot_path": "piworkspace/R2-100/ballot.jsonl",
-        "questions_path": "piworkspace/R2-100/questions.jsonl",
-        "batch_label": "树莓派真机实测 · R2-100",
+        "batch_id": "V2-BLANK-WARM",
+        "ballot_path": "piworkspace/PUBLIC-V2-BLANK-WARM/ballot.jsonl",
+        "questions_path": "piworkspace/PUBLIC-V2-BLANK-WARM/questions.jsonl",
+        "batch_label": "树莓派真机实测 · 盲评池 A",
     },
     {
-        "batch_id": "R2-ABL-10",
-        "ballot_path": "piworkspace/R2-ABL-10/ballot.jsonl",
-        "questions_path": "piworkspace/R2-ABL-10/questions.jsonl",
-        "batch_label": "树莓派真机实测 · R2-ABL-10",
+        "batch_id": "V2-NAME-CUTE",
+        "ballot_path": "piworkspace/PUBLIC-V2-NAME-CUTE/ballot.jsonl",
+        "questions_path": "piworkspace/PUBLIC-V2-NAME-CUTE/questions.jsonl",
+        "batch_label": "树莓派真机实测 · 盲评池 B",
     },
 ]
 
 FORBIDDEN_SUBSTRINGS = (
     "回答不超过 25 个字",
+    "回答不超过25字",
+    "你的名字是小树莓",
+    "语气友善自然",
+    "可爱风格",
     "聊进展时像同学",
+    "直接给结论",
     "ballot-key",
 )
 
