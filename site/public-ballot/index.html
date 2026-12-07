@@ -73,7 +73,7 @@
     <section class="panel ballot-stage" id="ballot-stage" aria-labelledby="question-text">
       <div class="stage-banner">
         <span class="stage-banner-tag">问卷正文</span>
-        <span class="stage-banner-desc">从这里开始答题：每题 <strong>一问两答</strong>（看问题与回答 A / B，在下方点选评价即可）</span>
+        <span class="stage-banner-desc">从这里开始答题：每题包含真机的 <strong>一问两答</strong>，偏好测评两个问题只需二选一，拿不准也可以直接跳过。</span>
       </div>
 
       <div class="stage-top">
@@ -137,7 +137,7 @@
           <div class="choice-grid" id="pref-choices" role="radiogroup" aria-label="你更喜欢哪一句"></div>
         </fieldset>
 
-        <p class="vote-hint">提示：两行任选一行即计为已评，选完会自动静默同步，直接点「下一题」即可。</p>
+        <p class="vote-hint">提示：两行只需二选一（或都选）即计为已评，选完自动同步；遇到不熟悉的硬件/技术问题，直接点「下一题」跳过即可。</p>
 
         <label class="note-box" for="vote-note">
           <span>补充一句理由（选填，比如「A 更有礼貌」「B 太像复读机」）</span>
@@ -182,6 +182,10 @@
         <article class="faq-item">
           <h3>Q3：为什么有些回答看起来不太聪明，甚至有点笨？</h3>
           <p>因为这里测试的是参数量只有 <strong>0.6B（6 亿参数）</strong> 的超小模型（<code>Qwen3-0.6B</code>），整个模型文件不到 400 MB，和常见几百亿、上千亿参数的云端大模型体量差了上百倍。塞进 4GB 树莓派离线运行本身就很极限，回答偶尔死板、答偏或犯傻正是它的真实水平——我们也是想通过这份问卷，看看在这么小的模型上，哪种说话方式相对更靠谱、更顺耳。</p>
+        </article>
+        <article class="faq-item">
+          <h3>Q4：微信里打开时提示“该网页所属平台可能存在被他人恶意利用”，这个页面安全吗？</h3>
+          <p>这是个人大学生嵌入式课程的非营利开源问卷，为了零成本上线并兼顾国内直连，使用了免费公开二级域名后缀（<code>dpdns.org</code>）和免费静态托管，没有单独购买商业域名和企业备案。因为这类免费公共后缀任何人都可免费申请，微信安全策略常会对<strong>整个后缀平台</strong>统一弹出谨慎访问提示，并不代表本页面本身含恶意内容或被入侵。本页是纯静态网页，不要求登录、不索要任何敏感信息或权限、无广告与下载链接，全部前后端代码均公开在 <a href="https://github.com/phsw256/myMissRaspbi-public" target="_blank" rel="noopener noreferrer">GitHub 开源仓库</a>，可随时核查。</p>
         </article>
       </div>
     </section>
