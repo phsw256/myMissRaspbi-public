@@ -27,16 +27,22 @@ python scripts/local_ballot_test_server.py
 # 打开浏览器访问 http://127.0.0.1:8788/
 ```
 
-### 2. 启动本机推理与评测工作台
+### 2. 在公开仓运行消息后端测试
+```powershell
+python -m unittest discover -s tests -p "test_dm_backend.py" -v
+```
+
+### 3. 在完整开发仓启动工作台或验证盲评管线
+
+工作台启动时会加载开发仓中的 `scripts/serve_r2_ballot.py`。盲评管线测试会从原始实验归档重建题池，并读取私有对照表核对揭晓结果。以下命令需要在包含这些文件的完整开发仓根目录运行。
+
 ```powershell
 python web/workbench/serve.py
 # 打开浏览器访问 http://127.0.0.1:8766/（无树莓派时可在网页切换为本机 mock 体验）
 ```
 
-### 3. 运行单元测试
 ```powershell
 python -m unittest discover -s tests -p "test_public_ballot_pipeline.py" -v
-python -m unittest discover -s tests -p "test_dm_backend.py" -v
 ```
 
 ---
