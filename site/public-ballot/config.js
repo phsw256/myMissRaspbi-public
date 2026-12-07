@@ -7,7 +7,7 @@
  * automatically guide visitors to export or copy their ballot JSON so no vote is lost.
  */
 window.BALLOT_CONFIG = {
-  siteVersion: "public-ballot-v2",
+  siteVersion: "public-ballot-v2.1",
   collectorSubmitUrl: "https://api.mymissraspbi.dpdns.org/api/submit",
   projectRepoUrl: "https://github.com/phsw256/myMissRaspbi-public",
   contactHint: "也可导出 JSON 或复制评票文本发给作者（B 站私信 / 仓库反馈）。",

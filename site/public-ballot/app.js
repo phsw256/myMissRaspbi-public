@@ -4,18 +4,20 @@
   const STORAGE_KEY = "mymissraspbi_public_ballot_v2";
   const CFG = window.BALLOT_CONFIG || {};
 
+  // Wire values stay "left" / "right" for full backward compatibility with Worker & PC decoder;
+  // UI displays slot labels "回答 A" / "回答 B" so both desktop (side-by-side) and mobile portrait (top-bottom) read naturally.
   const FIT_OPTIONS = [
-    { value: "left", label: "左边更符合" },
-    { value: "right", label: "右边更符合" },
-    { value: "both", label: "两边都符合" },
-    { value: "neither", label: "两边都不符合" },
+    { value: "left", label: "回答 A 更符合" },
+    { value: "right", label: "回答 B 更符合" },
+    { value: "both", label: "两个都符合" },
+    { value: "neither", label: "两个都不符合" },
   ];
 
   const PREF_OPTIONS = [
-    { value: "left", label: "更喜欢左边" },
-    { value: "right", label: "更喜欢右边" },
-    { value: "both", label: "两边都喜欢" },
-    { value: "neither", label: "两边都不喜欢" },
+    { value: "left", label: "更喜欢回答 A" },
+    { value: "right", label: "更喜欢回答 B" },
+    { value: "both", label: "两个都喜欢" },
+    { value: "neither", label: "两个都不喜欢" },
   ];
 
   const $ = (id) => document.getElementById(id);
@@ -24,6 +26,12 @@
   let poolById = new Map();
   let state = null;
   let currentPos = 0;
+
+  // Auto-sync state
+  let autoSyncTimer = null;
+  let syncInFlight = false;
+  let syncQueued = false;
+  let syncStatus = { state: "idle", text: "选完自动同步" };
 
   function randomId(prefix) {
     if (window.crypto && typeof window.crypto.randomUUID === "function") {
@@ -55,7 +63,7 @@
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch (_) {
-      showBanner("warn", "浏览器本地存储已满或被禁用，建议尽早提交或导出你的评票。");
+      showBanner("warn", "浏览器本地存储已满或被禁用，建议点击「导出 JSON」留存你的评票。");
     }
   }
 
@@ -72,6 +80,7 @@
         flips: {},
         votes: {},
         last_submission: null,
+        last_synced_digest: "",
       };
     } else {
       const keptOrder = (Array.isArray(saved.order) ? saved.order : []).filter((id) => validSet.has(id));
@@ -80,6 +89,7 @@
       saved.flips = saved.flips && typeof saved.flips === "object" ? saved.flips : {};
       saved.votes = saved.votes && typeof saved.votes === "object" ? saved.votes : {};
       saved.seen_count = Math.max(1, Math.min(saved.order.length, Number(saved.seen_count) || 1));
+      saved.last_synced_digest = typeof saved.last_synced_digest === "string" ? saved.last_synced_digest : "";
     }
     for (const pid of validIds) {
       if (typeof saved.flips[pid] !== "boolean") {
@@ -126,11 +136,22 @@
           displayed_right_id: rightId,
           selected_fit_candidate_id: mapChoiceToCandidate(v.fit),
           selected_preference_candidate_id: mapChoiceToCandidate(v.preference),
-          note_reference: "displayed-left-right",
+          note_reference: "displayed-slot-A-B",
         },
       });
     }
     return list;
+  }
+
+  function computeContentDigest() {
+    const votes = votedEntries().map((v) => [v.pair_id, v.fit, v.preference, v.note]);
+    return JSON.stringify({ n: (state.nickname || "").trim().slice(0, 32), v: votes });
+  }
+
+  function hasUnsyncedChanges() {
+    const count = votedEntries().length;
+    if (count === 0) return false;
+    return computeContentDigest() !== (state.last_synced_digest || "");
   }
 
   function buildSubmissionPayload() {
@@ -139,7 +160,7 @@
       schema_version: "public-ballot-submission-v1",
       submission_id: randomId("sub"),
       submitted_at: new Date().toISOString(),
-      site_version: CFG.siteVersion || "public-ballot-v1",
+      site_version: CFG.siteVersion || "public-ballot-v2.1",
       pool_schema: pool.schema_version,
       participant_id: state.participant_id,
       nickname: (state.nickname || "").trim().slice(0, 32),
@@ -155,12 +176,27 @@
     el.hidden = false;
   }
 
+  function setSyncStatus(stateName, text) {
+    syncStatus = { state: stateName, text };
+    const badge = $("sync-badge");
+    if (badge) {
+      badge.dataset.state = stateName;
+      badge.textContent = text;
+    }
+    const dockSync = $("dock-sync");
+    if (dockSync) {
+      dockSync.dataset.state = stateName;
+      dockSync.textContent = text;
+    }
+  }
+
   function renderChoiceGroup(containerId, name, options, selectedValue, onSelect) {
     const box = $(containerId);
     box.innerHTML = "";
     for (const opt of options) {
       const label = document.createElement("label");
       label.className = "choice-pill";
+      label.dataset.choice = opt.value;
       const input = document.createElement("input");
       input.type = "radio";
       input.name = name;
@@ -183,21 +219,24 @@
     $("progress-bar").setAttribute("aria-valuemax", String(total));
     $("progress-bar").setAttribute("aria-valuenow", String(count));
 
-    $("submit-btn").disabled = count === 0;
+    const dockProg = $("dock-progress");
+    if (dockProg) dockProg.textContent = `已评 ${count}/${total}`;
+
+    $("submit-btn").disabled = count === 0 || syncInFlight;
     $("export-btn").disabled = count === 0;
     $("copy-btn").disabled = count === 0;
     $("submit-btn").textContent = CFG.collectorSubmitUrl
-      ? `一键提交已评（${count} 题）`
-      : `导出已评评票（${count} 题）`;
+      ? (syncInFlight ? "正在同步…" : `立即同步（${count} 题）`)
+      : `导出评票（${count} 题）`;
 
-    const badge = $("sync-badge");
-    if (state.last_submission) {
-      const dirty = count !== state.last_submission.vote_count;
-      badge.textContent = dirty
-        ? `上次已交 ${state.last_submission.vote_count} 题，有新改动待提交`
-        : `已提交 ${state.last_submission.vote_count} 题（回执 ${state.last_submission.submission_id}）`;
-    } else {
-      badge.textContent = count > 0 ? "已暂存本机，随时可提交" : "尚未提交";
+    if (syncStatus.state === "idle") {
+      if (count === 0) {
+        setSyncStatus("idle", CFG.collectorSubmitUrl ? "选完自动同步" : "离线模式（可导出）");
+      } else if (!hasUnsyncedChanges() && state.last_submission) {
+        setSyncStatus("ok", `✓ 已自动同步 ${count} 题`);
+      } else {
+        setSyncStatus("idle", CFG.collectorSubmitUrl ? `待同步 ${count} 题` : `已暂存本机 ${count} 题`);
+      }
     }
   }
 
@@ -214,6 +253,7 @@
       btn.dataset.voted = isVoted(state.votes[pid]) ? "true" : "false";
       if (i === currentPos) btn.setAttribute("aria-current", "step");
       btn.addEventListener("click", () => {
+        flushAutoSyncNow();
         currentPos = i;
         renderCurrent();
       });
@@ -254,6 +294,7 @@
       $("clear-pref").hidden = !state.votes[pid].preference;
       renderStatus();
       renderHistory();
+      scheduleAutoSync(1500);
     };
 
     renderChoiceGroup("fit-choices", "fit", FIT_OPTIONS, vote.fit, (val) => patchVote({ fit: val }));
@@ -276,16 +317,35 @@
       const prev = state.votes[pid] || { fit: null, preference: null, note: "" };
       state.votes[pid] = { ...prev, note: noteEl.value, updated_at: new Date().toISOString() };
       saveState();
+      if (isVoted(state.votes[pid])) {
+        scheduleAutoSync(2200);
+      }
+    };
+    noteEl.onblur = () => {
+      if (hasUnsyncedChanges()) {
+        flushAutoSyncNow();
+      }
     };
 
-    $("prev-btn").disabled = currentPos === 0;
+    const atFirst = currentPos === 0;
     const isLastUnseen = currentPos >= state.order.length - 1;
-    $("next-btn").disabled = isLastUnseen;
-    $("next-btn").textContent = isLastUnseen
+    const nextLabel = isLastUnseen
       ? "已是最后一题"
       : currentPos + 1 < state.seen_count
         ? "下一题 →"
         : "随机下一题 →";
+
+    $("prev-btn").disabled = atFirst;
+    $("next-btn").disabled = isLastUnseen;
+    $("next-btn").textContent = nextLabel;
+
+    const dockPrev = $("dock-prev-btn");
+    const dockNext = $("dock-next-btn");
+    if (dockPrev) dockPrev.disabled = atFirst;
+    if (dockNext) {
+      dockNext.disabled = isLastUnseen;
+      dockNext.textContent = isLastUnseen ? "已到末题" : "下一题 →";
+    }
 
     updateCardHighlight(vote);
     renderStatus();
@@ -304,29 +364,62 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  async function submitOnline() {
+  function scheduleAutoSync(delayMs = 1500) {
+    if (!CFG.collectorSubmitUrl) return;
+    if (!hasUnsyncedChanges()) return;
+    if (autoSyncTimer) clearTimeout(autoSyncTimer);
+    setSyncStatus("syncing", "正在自动保存…");
+    autoSyncTimer = setTimeout(() => {
+      autoSyncTimer = null;
+      submitOnline({ silent: true });
+    }, delayMs);
+  }
+
+  function flushAutoSyncNow(useKeepalive = false) {
+    if (!CFG.collectorSubmitUrl) return;
+    if (autoSyncTimer) {
+      clearTimeout(autoSyncTimer);
+      autoSyncTimer = null;
+    }
+    if (!hasUnsyncedChanges()) return;
+    submitOnline({ silent: true, keepalive: useKeepalive });
+  }
+
+  async function submitOnline(opts = {}) {
+    const silent = Boolean(opts.silent);
+    const keepalive = Boolean(opts.keepalive);
     const payload = buildSubmissionPayload();
     if (!payload.vote_count) return;
 
     if (!CFG.collectorSubmitUrl) {
-      downloadJson(payload);
-      showBanner("warn", `当前页面尚未绑定在线收集端点，已为你直接导出评票文件（${payload.vote_count} 题）。${CFG.contactHint || ""}`);
+      if (!silent) {
+        downloadJson(payload);
+        showBanner("warn", `当前页面尚未绑定在线收集端点，已为你直接导出评票文件（${payload.vote_count} 题）。${CFG.contactHint || ""}`);
+      }
       return;
     }
 
-    const btn = $("submit-btn");
-    btn.disabled = true;
-    btn.textContent = "正在提交…";
+    if (syncInFlight) {
+      syncQueued = true;
+      return;
+    }
+
+    const digestAtSend = computeContentDigest();
+    syncInFlight = true;
+    setSyncStatus("syncing", "正在同步…");
+    renderStatus();
+
     try {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 15000);
+      const timer = keepalive ? null : setTimeout(() => controller.abort(), 15000);
       const res = await fetch(CFG.collectorSubmitUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
-        signal: controller.signal,
+        keepalive,
+        signal: keepalive ? undefined : controller.signal,
       });
-      clearTimeout(timer);
+      if (timer) clearTimeout(timer);
       const body = await res.json().catch(() => ({}));
       if (!res.ok) {
         throw new Error(body.error || `HTTP ${res.status}`);
@@ -336,25 +429,70 @@
         vote_count: payload.vote_count,
         submitted_at: payload.submitted_at,
       };
+      state.last_synced_digest = digestAtSend;
       saveState();
-      showBanner(
-        "ok",
-        `提交成功！已收妥你的 ${payload.vote_count} 题盲评（回执号：${state.last_submission.submission_id}）。你可以继续评更多题并再次提交，后续提交会自动覆盖更新你的同一访客记录。`
-      );
+      setSyncStatus("ok", `✓ 已自动同步 ${payload.vote_count} 题`);
+      if (!silent) {
+        showBanner(
+          "ok",
+          `同步成功！已收妥你的 ${payload.vote_count} 题盲评（回执号：${state.last_submission.submission_id}）。继续作答会自动更新，随时离开也不会丢票。`
+        );
+      }
     } catch (err) {
-      showBanner(
-        "error",
-        `在线提交失败（${err.message}）。你的 ${payload.vote_count} 题进度完好保存在本机，可稍后重试，或点击「导出 JSON / 复制评票文本」保底留存。`
-      );
+      setSyncStatus("error", "同步失败（已存本机）");
+      if (!silent) {
+        showBanner(
+          "error",
+          `在线同步失败（${err.message}）。你的 ${payload.vote_count} 题进度完好保存在本机，可稍后重试，或点「导出 JSON / 复制评票」保底留存。`
+        );
+      }
     } finally {
+      syncInFlight = false;
       renderStatus();
+      if (syncQueued) {
+        syncQueued = false;
+        if (hasUnsyncedChanges()) {
+          scheduleAutoSync(600);
+        }
+      }
+    }
+  }
+
+  function goPrev() {
+    if (currentPos > 0) {
+      flushAutoSyncNow();
+      currentPos -= 1;
+      renderCurrent();
+      scrollToStageTop();
+    }
+  }
+
+  function goNext() {
+    if (currentPos < state.order.length - 1) {
+      flushAutoSyncNow();
+      currentPos += 1;
+      if (currentPos + 1 > state.seen_count) {
+        state.seen_count = currentPos + 1;
+        saveState();
+      }
+      renderCurrent();
+      scrollToStageTop();
+    }
+  }
+
+  function scrollToStageTop() {
+    const stage = $("ballot-stage");
+    if (!stage) return;
+    const rect = stage.getBoundingClientRect();
+    if (rect.top < 0 || window.innerWidth <= 720) {
+      stage.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   }
 
   async function init() {
     $("collector-mode-hint").textContent = CFG.collectorSubmitUrl
-      ? `当前已连接云端收集端点（免账号一键提交）· 版本 ${CFG.siteVersion || "v1"}`
-      : `当前为纯离线静态模式（提交将自动导出 JSON，配置 config.js 后即可启用免账号在线收集）`;
+      ? `已开启每题自动云端同步 · 版本 ${CFG.siteVersion || "v2.1"}`
+      : `当前为纯离线静态模式（提交将自动导出 JSON）`;
 
     try {
       const res = await fetch("./data/public-pool.json", { cache: "no-store" });
@@ -375,27 +513,22 @@
     nickEl.addEventListener("input", () => {
       state.nickname = nickEl.value.slice(0, 32);
       saveState();
-    });
-
-    $("prev-btn").addEventListener("click", () => {
-      if (currentPos > 0) {
-        currentPos -= 1;
-        renderCurrent();
+      if (votedEntries().length > 0) {
+        scheduleAutoSync(2000);
       }
     });
-
-    $("next-btn").addEventListener("click", () => {
-      if (currentPos < state.order.length - 1) {
-        currentPos += 1;
-        if (currentPos + 1 > state.seen_count) {
-          state.seen_count = currentPos + 1;
-          saveState();
-        }
-        renderCurrent();
-      }
+    nickEl.addEventListener("blur", () => {
+      if (hasUnsyncedChanges()) flushAutoSyncNow();
     });
 
-    $("submit-btn").addEventListener("click", submitOnline);
+    $("prev-btn").addEventListener("click", goPrev);
+    $("next-btn").addEventListener("click", goNext);
+    const dockPrev = $("dock-prev-btn");
+    const dockNext = $("dock-next-btn");
+    if (dockPrev) dockPrev.addEventListener("click", goPrev);
+    if (dockNext) dockNext.addEventListener("click", goNext);
+
+    $("submit-btn").addEventListener("click", () => submitOnline({ silent: false }));
 
     $("export-btn").addEventListener("click", () => {
       const payload = buildSubmissionPayload();
@@ -407,9 +540,8 @@
     $("copy-btn").addEventListener("click", async () => {
       const payload = buildSubmissionPayload();
       if (!payload.vote_count) return;
-      const text = JSON.stringify(payload);
       try {
-        await navigator.clipboard.writeText(text);
+        await navigator.clipboard.writeText(JSON.stringify(payload));
         showBanner("ok", `已复制 ${payload.vote_count} 题评票文本到剪贴板，可直接粘贴发送。`);
       } catch (_) {
         showBanner("warn", "浏览器未授予剪贴板权限，请改用「导出 JSON」。");
@@ -417,14 +549,25 @@
     });
 
     $("reset-btn").addEventListener("click", () => {
-      if (!window.confirm("确定清空此浏览器中暂存的本地进度并重新随机抽题吗？（已提交到云端的票不会被删除）")) {
+      if (!window.confirm("确定清空此浏览器中暂存的本地进度并重新随机抽题吗？（已同步到云端的票不会被删除）")) {
         return;
       }
       localStorage.removeItem(STORAGE_KEY);
       ensureState(pool);
       $("nickname").value = "";
+      setSyncStatus("idle", "选完自动同步");
       showBanner("warn", "已重置本机浏览器进度。");
       renderCurrent();
+    });
+
+    // Best-effort keepalive flush when a classmate closes the tab or switches apps mid-way
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") {
+        flushAutoSyncNow(true);
+      }
+    });
+    window.addEventListener("pagehide", () => {
+      flushAutoSyncNow(true);
     });
 
     renderCurrent();

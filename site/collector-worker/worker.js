@@ -139,7 +139,9 @@ export default {
         submission_id: payload.submission_id,
         payload,
       };
-      const key = `sub:${receivedAt}:${payload.submission_id}`;
+      // Keyed by anonymous participant_id so per-question auto-sync overwrites cleanly
+      // with the visitor's latest complete ballot snapshot instead of bloating KV.
+      const key = `sub:${payload.participant_id}`;
       await env.BALLOT_KV.put(key, JSON.stringify(record));
 
       return jsonResp(

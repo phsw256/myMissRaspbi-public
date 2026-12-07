@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="星影（Gemini 4 Neon）｜2026-12-07">
   <title>我的小树莓 myMissRaspbi · 公开回答盲评</title>
   <link rel="stylesheet" href="./style.css">
@@ -14,27 +14,27 @@
         <span class="badge badge-brand">我的小树莓 · myMissRaspbi</span>
         <span class="badge badge-live" id="pool-badge">加载真机题池中…</span>
       </div>
-      <h1>帮住在树莓派里的小模型，<br>找到你最喜欢的说话方式</h1>
+      <h1>帮住在树莓派里的小模型，<br>挑出你最喜欢的说话方式</h1>
       <p class="hero-lead">
-        <strong>「我的小树莓」</strong>是一个跑在掌心大小的 <strong>Raspberry Pi 4B（4GB 内存）</strong> 上的开源端云协同 AI 助手实验。
-        她本地只装着一颗不到 400 MB 的小模型（<code>Qwen3-0.6B</code>）——断网也能在板子上直接陪聊和应答，复杂任务再交云端。
+        跑在 <strong>Raspberry Pi 4B（4GB）</strong> 上的本地小模型（<code>Qwen3-0.6B</code>）真机匿名盲评。
+        每题随机展示 <strong>回答 A</strong> 与 <strong>回答 B</strong>，<strong>选完自动保存并云端同步</strong>，评 3 题或 80 题都能直接离开不丢票。
       </p>
 
       <div class="value-grid" aria-label="项目三大亮点">
         <div class="value-card">
           <div class="value-icon">🍓</div>
           <h2>100% 树莓派真机实测</h2>
-          <p>本页全部对话均来自树莓派 4B 真实本地推理归档，不含模拟假题。小模型算力有限，诚实展示她的真实水准。</p>
+          <p>本页全部对话均来自树莓派 4B 真实本地推理归档，不含模拟假题，诚实展示 0.6B 小模型的真实水准。</p>
         </div>
         <div class="value-card">
           <div class="value-icon">⚖️</div>
-          <h2>匿名盲评，拒绝先入为主</h2>
-          <p>每题给出同一问题下两组不同配置的真实回答，并自动随机交换左右位置。你不看标签，只凭直觉选更好听、更靠谱的一句。</p>
+          <h2>A / B 匿名盲评，自动乱序</h2>
+          <p>每题的回答 A 与回答 B 均在本机随机交换位置，不显示配置标签，只凭直觉选更好听、更靠谱的一句。</p>
         </div>
         <div class="value-card">
           <div class="value-icon">⚡</div>
-          <h2>零注册，30 秒就能帮她进化</h2>
-          <p>不用登录注册，进度自动存在本机浏览器。评 3 题、10 题或全部 80 题都可以随时一键提交，由作者定期拉回统计并指导下一轮调优。</p>
+          <h2>零注册，答一题自动存一题</h2>
+          <p>无需登录、不用特意找提交按钮：每评完一题会自动静默同步，中途退出也不丢票，电脑手机都顺手。</p>
         </div>
       </div>
 
@@ -54,7 +54,7 @@
               <h3>公开题池与消偏机制（v2 双对决混池）</h3>
               <ul>
                 <li><strong>数据来源</strong>：取自淘汰旧设定后重跑的树莓派 4B 真机实测归档，由两组独立系统配置对决（各 40 题、题面互不重复）混合组成 <strong>80 道真机差异题</strong>，均衡覆盖 10 类日常与边界场景</li>
-                <li><strong>防偏设计</strong>：公开静态页不携带任何系统提示词或 A/B 标签；每位访客的抽题顺序与左右排布均在本机随机化，作者在 PC 拉回后才用私有密钥按批次分别揭晓统计</li>
+                <li><strong>防偏设计</strong>：公开静态页不携带任何系统提示词或真实配置标签；页面上的「回答 A / 回答 B」仅代表当前随机排布槽位，作者在 PC 拉回后才用私有密钥按批次揭晓统计</li>
               </ul>
             </div>
           </div>
@@ -65,45 +65,28 @@
       </details>
     </header>
 
-    <section class="panel status-bar" aria-label="参与进度与提交">
-      <div class="status-left">
-        <div class="progress-wrap">
-          <div class="progress-head">
-            <span id="progress-text">已评 0 / 80 题</span>
-            <span class="muted" id="sync-badge">尚未提交</span>
-          </div>
-          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="80" aria-valuenow="0" id="progress-bar">
-            <div class="progress-fill" id="progress-fill"></div>
-          </div>
-        </div>
-        <label class="nick-field">
-          <span>可选昵称（留空即匿名）</span>
-          <input id="nickname" type="text" maxlength="32" placeholder="如：树莓路人甲 / B站ID">
-        </label>
-      </div>
-
-      <div class="status-actions">
-        <button id="submit-btn" type="button" class="btn btn-primary" disabled>一键提交已评（0 题）</button>
-        <div class="secondary-actions">
-          <button id="export-btn" type="button" class="btn btn-ghost" disabled>导出 JSON</button>
-          <button id="copy-btn" type="button" class="btn btn-ghost" disabled>复制评票文本</button>
-          <button id="reset-btn" type="button" class="btn btn-subtle">重置本机进度</button>
-        </div>
-      </div>
-    </section>
-
     <div id="banner" class="banner" role="status" aria-live="polite" hidden></div>
 
     <section class="panel ballot-stage" id="ballot-stage" aria-labelledby="question-text">
       <div class="stage-top">
         <div class="meta-pills">
+          <span class="pill pill-index" id="q-index">第 1 / 80 题</span>
           <span class="pill pill-scenario" id="q-scenario">—</span>
           <span class="pill pill-source" id="q-source">—</span>
-          <span class="pill pill-index" id="q-index">第 1 题</span>
         </div>
         <div class="stage-nav-quick">
           <button id="prev-btn" type="button" class="btn btn-ghost btn-sm">← 上一题</button>
           <button id="next-btn" type="button" class="btn btn-primary btn-sm">随机下一题 →</button>
+        </div>
+      </div>
+
+      <div class="mini-progress" aria-label="答题进度与同步状态">
+        <div class="mini-progress-row">
+          <span id="progress-text">已评 0 / 80 题</span>
+          <span class="sync-pill" id="sync-badge" data-state="idle">选完自动同步</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="80" aria-valuenow="0" id="progress-bar">
+          <div class="progress-fill" id="progress-fill"></div>
         </div>
       </div>
 
@@ -113,17 +96,17 @@
       </div>
 
       <div class="answers-grid">
-        <article class="answer-card" id="card-left">
+        <article class="answer-card answer-card-a" id="card-left">
           <div class="answer-head">
-            <span class="side-tag">左边回答</span>
-            <span class="answer-note">随机匿名排布</span>
+            <span class="side-tag side-tag-a"><span class="slot-chip slot-chip-a">A</span> 回答 A</span>
+            <span class="answer-note">随机匿名</span>
           </div>
           <p class="answer-text" id="answer-left"></p>
         </article>
-        <article class="answer-card" id="card-right">
+        <article class="answer-card answer-card-b" id="card-right">
           <div class="answer-head">
-            <span class="side-tag">右边回答</span>
-            <span class="answer-note">随机匿名排布</span>
+            <span class="side-tag side-tag-b"><span class="slot-chip slot-chip-b">B</span> 回答 B</span>
+            <span class="answer-note">随机匿名</span>
           </div>
           <p class="answer-text" id="answer-right"></p>
         </article>
@@ -146,11 +129,11 @@
           <div class="choice-grid" id="pref-choices" role="radiogroup" aria-label="你更喜欢哪一句"></div>
         </fieldset>
 
-        <p class="vote-hint">提示：上面两行任选一行即可计为已评，也可以两行都选；不满意或觉得一样好可以直接选对应项。</p>
+        <p class="vote-hint">提示：两行任选一行即计为已评，选完会自动静默同步，直接点「下一题」即可。</p>
 
         <label class="note-box" for="vote-note">
-          <span>补充一句理由（选填，比如「左边更有礼貌」「右边太像复读机」）</span>
-          <textarea id="vote-note" rows="2" maxlength="500" placeholder="写下你的真实感受，能帮小树莓学得更快…"></textarea>
+          <span>补充一句理由（选填，比如「A 更有礼貌」「B 太像复读机」）</span>
+          <textarea id="vote-note" rows="2" maxlength="500" placeholder="写下你的真实感受（选填），离开输入框会自动同步…"></textarea>
         </label>
       </div>
 
@@ -162,11 +145,35 @@
       </div>
     </section>
 
+    <section class="panel tools-bar" aria-label="昵称与离线备份工具">
+      <div class="tools-left">
+        <label class="nick-field">
+          <span>可选昵称（留空即匿名）</span>
+          <input id="nickname" type="text" maxlength="32" placeholder="如：室友A / 树莓路人甲 / B站ID">
+        </label>
+      </div>
+      <div class="tools-actions">
+        <button id="submit-btn" type="button" class="btn btn-primary btn-sm" disabled>立即同步（0 题）</button>
+        <button id="export-btn" type="button" class="btn btn-ghost btn-sm" disabled>导出 JSON</button>
+        <button id="copy-btn" type="button" class="btn btn-ghost btn-sm" disabled>复制评票</button>
+        <button id="reset-btn" type="button" class="btn btn-subtle btn-sm">重置本机</button>
+      </div>
+    </section>
+
     <footer class="site-footer">
-      <p>我的小树莓（myMissRaspbi）· 开源课程项目公开盲评静态站 · 零 PC 服务器负载，评票经云端中转后由作者离线拉取汇总</p>
+      <p>我的小树莓（myMissRaspbi）· 开源课程项目公开盲评静态站 · 答完自动同步，零 PC 负载</p>
       <p class="muted" id="collector-mode-hint"></p>
     </footer>
   </main>
+
+  <div class="sticky-dock" id="sticky-dock" aria-label="快捷切题与自动同步状态">
+    <button id="dock-prev-btn" type="button" class="btn btn-ghost dock-btn">← 上一题</button>
+    <div class="dock-center">
+      <span class="dock-progress" id="dock-progress">0/80</span>
+      <span class="dock-sync" id="dock-sync">答完自动同步</span>
+    </div>
+    <button id="dock-next-btn" type="button" class="btn btn-primary dock-btn dock-btn-next">下一题 →</button>
+  </div>
 
   <script src="./config.js"></script>
   <script src="./app.js"></script>
