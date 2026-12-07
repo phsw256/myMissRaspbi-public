@@ -389,6 +389,38 @@ h1 {
   border-color: #edc2be;
 }
 
+.stage-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 9px 13px;
+  margin-bottom: 12px;
+  border-radius: 10px;
+  background: var(--brand-tint);
+  border: 1px solid #ead1dc;
+  color: #4a2433;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.stage-banner-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--brand);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  flex-shrink: 0;
+}
+
+.stage-banner-desc {
+  color: #3f2831;
+}
+
 .stage-top {
   display: flex;
   flex-wrap: wrap;
@@ -438,16 +470,17 @@ h1 {
 }
 
 .prompt-label {
-  margin: 0 0 3px;
-  font-size: 0.85rem;
-  color: var(--muted);
+  margin: 0 0 6px;
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--brand);
 }
 
 #question-text {
   margin: 0;
-  font-size: clamp(19px, 3vw, 25px);
+  font-size: clamp(20px, 3.1vw, 26px);
   line-height: 1.42;
-  font-weight: 700;
+  font-weight: 750;
 }
 
 .answers-grid {
@@ -553,9 +586,12 @@ h1 {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-weight: 700;
-  font-size: 0.95rem;
-  margin-bottom: 8px;
+  gap: 8px;
+  font-weight: 750;
+  font-size: 1.12rem;
+  line-height: 1.4;
+  color: var(--ink);
+  margin-bottom: 10px;
 }
 
 .link-btn {
@@ -694,6 +730,40 @@ h1 {
   font-size: 0.84rem;
 }
 
+.faq-title {
+  margin: 0 0 12px;
+  font-size: 1.08rem;
+  font-weight: 750;
+  color: var(--ink);
+}
+
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.faq-item {
+  padding: 12px 14px;
+  border-radius: 11px;
+  background: var(--card-soft);
+  border: 1px solid #e6ddd1;
+}
+
+.faq-item h3 {
+  margin: 0 0 5px;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--brand);
+}
+
+.faq-item p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.62;
+  color: #3f3732;
+}
+
 .site-footer {
   margin-top: 20px;
   text-align: center;
@@ -771,6 +841,12 @@ h1 {
     border-radius: 14px;
   }
 
+  .stage-banner {
+    padding: 8px 11px;
+    margin-bottom: 10px;
+    font-size: 0.86rem;
+  }
+
   .stage-nav-quick {
     display: none;
   }
@@ -779,8 +855,25 @@ h1 {
     margin: 12px 0;
   }
 
+  .prompt-label {
+    font-size: 1.02rem;
+  }
+
   #question-text {
-    font-size: 1.15rem;
+    font-size: 1.2rem;
+  }
+
+  .vote-group legend {
+    font-size: 1.05rem;
+    margin-bottom: 8px;
+  }
+
+  .faq-item {
+    padding: 10px 12px;
+  }
+
+  .faq-item p {
+    font-size: 0.87rem;
   }
 
   .answer-card {

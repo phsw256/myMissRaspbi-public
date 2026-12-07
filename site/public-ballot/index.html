@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="星影（Gemini 4 Neon）｜2026-12-07">
-  <title>我的小树莓 myMissRaspbi · 公开回答盲评</title>
-  <link rel="stylesheet" href="./style.css?v=2.2">
+  <title>小参数量对话模型偏好问卷调查 · 我的小树莓</title>
+  <link rel="stylesheet" href="./style.css?v=2.3">
 </head>
 <body>
   <main class="shell">
@@ -14,7 +14,7 @@
         <span class="badge badge-brand">我的小树莓 · myMissRaspbi</span>
         <span class="badge badge-live" id="pool-badge">加载真机题池中…</span>
       </div>
-      <h1>帮住在树莓派里的小模型，<br>挑出你最喜欢的说话方式</h1>
+      <h1>帮我挑选你更喜欢的说话方式：<br>小参数量对话模型偏好问卷调查</h1>
       <p class="hero-lead">
         跑在 <strong>Raspberry Pi 4B（4GB）</strong> 上的本地小模型（<code>Qwen3-0.6B</code>）真机匿名盲评。
         每题随机展示 <strong>回答 A</strong> 与 <strong>回答 B</strong>，<strong>选完自动保存并云端同步</strong>，评 1 题或 80 题都能直接离开不丢票。
@@ -71,6 +71,11 @@
     <div id="banner" class="banner" role="status" aria-live="polite" hidden></div>
 
     <section class="panel ballot-stage" id="ballot-stage" aria-labelledby="question-text">
+      <div class="stage-banner">
+        <span class="stage-banner-tag">问卷正文</span>
+        <span class="stage-banner-desc">从这里开始答题：每题 <strong>一问两答</strong>（看问题与回答 A / B，在下方点选评价即可）</span>
+      </div>
+
       <div class="stage-top">
         <div class="meta-pills">
           <span class="pill pill-index" id="q-index">第 1 / 80 题</span>
@@ -160,6 +165,24 @@
         <button id="export-btn" type="button" class="btn btn-ghost btn-sm" disabled>导出 JSON</button>
         <button id="copy-btn" type="button" class="btn btn-ghost btn-sm" disabled>复制评票</button>
         <button id="reset-btn" type="button" class="btn btn-subtle btn-sm">重置本机</button>
+      </div>
+    </section>
+
+    <section class="panel faq-panel" id="faq" aria-labelledby="faq-title">
+      <h2 class="faq-title" id="faq-title">常见问题（FAQ）</h2>
+      <div class="faq-list">
+        <article class="faq-item">
+          <h3>Q1：树莓派是什么？</h3>
+          <p>树莓派（Raspberry Pi）是一块信用卡大小的微型电脑主板，常用于嵌入式开发、物联网和课程实验。本次测试用的是 Raspberry Pi 4B（4GB 内存），对话模型没有独立显卡，直接跑在这块小板子的 CPU 上。</p>
+        </article>
+        <article class="faq-item">
+          <h3>Q2：回复里有时出现的“小树莓”是谁？</h3>
+          <p>“小树莓”是我们在这个项目里给模型起的名字。为了对比不同系统设定对说话方式的影响，实验里部分配置在系统提示词中写进了这个名字（有时会直接出现在回复里），同时也混入了不给名字的空白对照，用来观察加名字到底好不好用。</p>
+        </article>
+        <article class="faq-item">
+          <h3>Q3：为什么有些回答看起来不太聪明，甚至有点笨？</h3>
+          <p>因为这里测试的是参数量只有 <strong>0.6B（6 亿参数）</strong> 的超小模型（<code>Qwen3-0.6B</code>），整个模型文件不到 400 MB，和常见几百亿、上千亿参数的云端大模型体量差了上百倍。塞进 4GB 树莓派离线运行本身就很极限，回答偶尔死板、答偏或犯傻正是它的真实水平——我们也是想通过这份问卷，看看在这么小的模型上，哪种说话方式相对更靠谱、更顺耳。</p>
+        </article>
       </div>
     </section>
 
