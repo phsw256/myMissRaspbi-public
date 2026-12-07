@@ -131,6 +131,26 @@ h1 {
   color: var(--muted);
 }
 
+.notice-strip {
+  margin: 0 0 12px;
+  padding: 10px 13px;
+  border-radius: 10px;
+  background: var(--card-soft);
+  border: 1px solid #e3dacd;
+  border-left: 3.5px solid var(--brand);
+  color: #453d37;
+  font-size: 0.85rem;
+  line-height: 1.55;
+}
+
+.notice-strip p {
+  margin: 0;
+}
+
+.notice-strip p + p {
+  margin-top: 5px;
+}
+
 .tech-details {
   border-top: 1px solid var(--line);
   padding-top: 12px;
@@ -718,6 +738,17 @@ h1 {
   /* Hide verbose 3-card value grid on mobile portrait so Question 1 appears immediately above the fold */
   .value-grid {
     display: none;
+  }
+
+  .notice-strip {
+    margin: 0 0 8px;
+    padding: 8px 11px;
+    font-size: 0.8rem;
+    line-height: 1.48;
+  }
+
+  .notice-strip p + p {
+    margin-top: 4px;
   }
 
   .tech-details {
