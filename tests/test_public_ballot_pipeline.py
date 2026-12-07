@@ -32,7 +32,7 @@ class PublicBallotPipelineTests(unittest.TestCase):
 
     def test_submit_auth_pagination_dedup_unflip_and_private_decode(self):
         pool = builder.build_pool(REPO_ROOT, "2026-12-07T00:00:00+00:00")
-        first = pool["items"][0]
+        first = pool["items"][0]  # R2-100:R001 -> private key: left=B (cand_1), right=A (cand_2)
         second = pool["items"][-1]  # R2-ABL-10:P10 (or last diff pair)
         private_keys = puller.load_private_keys(REPO_ROOT)
 

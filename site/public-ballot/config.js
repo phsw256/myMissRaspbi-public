@@ -8,7 +8,7 @@
  */
 window.BALLOT_CONFIG = {
   siteVersion: "public-ballot-v1",
-  collectorSubmitUrl: "",
-  projectRepoUrl: "",
+  collectorSubmitUrl: "https://mymissraspbi-ballot-collector.phsw256.workers.dev/api/submit",
+  projectRepoUrl: "https://github.com/phsw256/myMissRaspbi-public",
   contactHint: "也可导出 JSON 或复制评票文本发给作者（B 站私信 / 仓库反馈）。",
 };

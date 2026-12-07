@@ -88,7 +88,12 @@ def init_db(db_path: Path) -> sqlite3.Connection:
 
 
 def pull_from_http(pull_url: str, token: str, limit: int = 50) -> list[dict]:
-    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    host = urllib.parse.urlsplit(pull_url).hostname or ""
+    opener = (
+        urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        if host in ("127.0.0.1", "localhost")
+        else urllib.request.build_opener()
+    )
     collected: list[dict] = []
     cursor: str | None = None
     seen_cursors: set[str] = set()
@@ -100,7 +105,11 @@ def pull_from_http(pull_url: str, token: str, limit: int = 50) -> list[dict]:
         sep = "&" if "?" in pull_url else "?"
         req = urllib.request.Request(
             f"{pull_url}{sep}{urllib.parse.urlencode(params)}",
-            headers={"Authorization": f"Bearer {token}", "Accept": "application/json"},
+            headers={
+                "Authorization": f"Bearer {token}",
+                "Accept": "application/json",
+                "User-Agent": "myMissRaspbi-BallotPuller/1.0",
+            },
         )
         with opener.open(req, timeout=30) as resp:
             if resp.status != 200:
